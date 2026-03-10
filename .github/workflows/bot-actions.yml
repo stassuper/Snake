@@ -1,0 +1,21 @@
+name: Bot Notifications
+on:
+  push:
+    branches: [main]
+jobs:
+  notify_bot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Send notification to Telegram bot
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+        run: |
+          curl -X POST \
+            -H "Content-Type: application/json" \
+            -d '{
+              "chat_id": "$CHAT_ID",
+              "text": "Новый коммит в репозитории Snake! \nCommit: ${{ github.sha }} \nАвтор: ${{ github.actor }} \nСообщение: ${{ github.event.head_commit.message }}"
+            }' \
+            https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage
